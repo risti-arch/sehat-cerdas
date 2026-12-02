@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sehat & Cerdas | Edukasi Gizi & Resep Makanan Sehat SMAN 1 Kepanjen</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            amber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .recipe-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -10px rgba(5, 150, 105, 0.16);
+      border-color: #a7f3d0;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.32s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Toast notification container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm ml-auto"></div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 glass-header border-b border-emerald-100/90 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <a href="#beranda" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-lg text-emerald-950 tracking-tight block leading-none">Sehat & Cerdas</span>
+            <span class="text-[11px] font-medium text-emerald-600">SMAN 1 Kepanjen • Literasi Gizi</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1.5" aria-label="Navigasi Utama">
+          <a href="#beranda" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">Beranda</a>
+          <a href="#katalog-resep" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">Resep & Video</a>
+          <a href="#kuis-gizi" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors inline-flex items-center gap-1.5">
+            <span>Kuis Gizi</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">3 Soal</span>
+          </a>
+          <a href="#rating-ulasan" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors inline-flex items-center gap-1.5">
+            <span>Ulasan Publik</span>
+            <span id="nav-review-badge" class="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full">0</span>
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" type="button" aria-label="Buka atau tutup menu navigasi" class="md:hidden p-2.5 rounded-xl text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 transition-colors">
+          <i data-lucide="menu" id="mobile-menu-icon" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-emerald-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+      <a href="#beranda" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Beranda</a>
+      <a href="#katalog-resep" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Katalog Resep & Video Tutorial</a>
+      <a href="#kuis-gizi" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Kuis Kandungan Gizi (3 Soal)</a>
+      <a href="#rating-ulasan" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Rating & Ulasan Publik</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-emerald-50/90 via-white to-slate-50 pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-emerald-100/80">
+    <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-200/35 blur-3xl pointer-events-none"></div>
+    <div class="absolute top-28 -left-24 w-72 h-72 rounded-full bg-amber-200/35 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-900 text-xs font-semibold mb-5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Proyek Literasi Gizi Pelajar • SMAN 1 Kepanjen</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 leading-[1.15] tracking-tight mb-4">
+            Makanan Sehat, <span class="text-emerald-600">Pikiran Tajam</span>, Belajar Makin Semangat
+          </h1>
+
+          <p class="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed mb-7 max-w-2xl mx-auto lg:mx-0">
+            Platform edukasi gizi dan katalog resep makanan & minuman sehat lengkap dengan <strong>video cara pembuatan</strong> untuk pelajar. Pelajari kandungan nutrisi sehari-hari, uji wawasan lewat kuis singkat, dan bagikan ulasanmu agar bisa dibaca oleh pengunjung lainnya.
+          </p>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <a href="#katalog-resep" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition-all">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              <span>Lihat 14 Resep & Video</span>
+            </a>
+            <a href="#kuis-gizi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all">
+              <i data-lucide="brain" class="w-4 h-4"></i>
+              <span>Mulai Kuis (3 Soal)</span>
+            </a>
+          </div>
+
+          <!-- Summary Stats -->
+          <div class="grid grid-cols-3 gap-4 mt-9 pt-7 border-t border-slate-200/80 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700" id="stat-recipe-count">14 Menu</p>
+              <p class="text-xs text-slate-500 mt-0.5">10 Makanan & 4 Minuman</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-amber-600">Video Tutorial</p>
+              <p class="text-xs text-slate-500 mt-0.5">Tersedia di Semua Resep</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700" id="hero-rating-badge">0.0 ★</p>
+              <p class="text-xs text-slate-500 mt-0.5" id="hero-rating-sub">Memuat ulasan...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-xl shadow-emerald-900/5">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Panduan Gizi Seimbang</span>
+              <span class="text-xs text-slate-400 font-medium">Isi Piringku</span>
+            </div>
+
+            <!-- Nutrition Balance SVG -->
+            <div class="flex justify-center my-2">
+              <svg viewBox="0 0 240 240" class="w-52 h-52 sm:w-56 sm:h-56" role="img" aria-label="Diagram proporsi gizi seimbang pada piring makan pelajar">
+                <circle cx="120" cy="120" r="112" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" />
+                <circle cx="120" cy="120" r="98" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+                <path d="M 120 120 L 120 26 A 94 94 0 0 0 30 146 Z" fill="#fef3c7" stroke="#ffffff" stroke-width="2.5" />
+                <path d="M 120 120 L 30 146 A 94 94 0 0 0 120 214 Z" fill="#ffedd5" stroke="#ffffff" stroke-width="2.5" />
+                <path d="M 120 120 L 120 214 A 94 94 0 0 0 120 26 Z" fill="#d1fae5" stroke="#ffffff" stroke-width="2.5" />
+
+                <text x="76" y="88" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700">Karbohidrat</text>
+                <text x="76" y="101" text-anchor="middle" fill="#b45309" font-size="9">Kompleks</text>
+
+                <text x="78" y="164" text-anchor="middle" fill="#9a3412" font-size="10.5" font-weight="700">Protein</text>
+                <text x="78" y="177" text-anchor="middle" fill="#c2410c" font-size="9">& Mineral</text>
+
+                <text x="166" y="114" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">Sayur & Buah</text>
+                <text x="166" y="128" text-anchor="middle" fill="#047857" font-size="9">Serat, Vitamin</text>
+                <text x="166" y="140" text-anchor="middle" fill="#047857" font-size="9">& Antioksidan</text>
+              </svg>
+            </div>
+
+            <div class="mt-4 bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3.5 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </div>
+              <p class="text-xs text-amber-950 leading-relaxed">
+                <strong>Tips Fokus Belajar:</strong> Pilih karbohidrat kompleks (beras merah, gandum, ubi, jagung) dan protein sehat agar energi bertahan stabil tanpa memicu rasa kantuk di kelas.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 1: Katalog Resep Makanan & Minuman Sehat + Video Pembuatan -->
+  <section id="katalog-resep" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Heading -->
+      <div class="text-center max-w-2xl mx-auto mb-9">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2.5">
+          Katalog Resep, Video & Nilai Gizi
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-3">
+          14 Resep Makanan & Minuman Sehat
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Pilih kategori menu di bawah ini, lalu klik tombol <strong>Lihat Resep, Video & Gizi</strong> untuk menonton video tutorial cara pembuatan beserta rincian nutrisinya.
+        </p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="category-filter-bar" class="flex flex-wrap items-center justify-center gap-2 mb-10" role="tablist" aria-label="Filter kategori resep">
+        <button type="button" data-category="Semua Menu" class="category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all">
+          Semua Menu (14)
+        </button>
+        <button type="button" data-category="Sarapan & Bekal" class="category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all">
+          Sarapan & Bekal (4)
+        </button>
+        <button type="button" data-category="Makanan Utama" class="category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all">
+          Makanan Utama (4)
+        </button>
+        <button type="button" data-category="Camilan Sehat" class="category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all">
+          Camilan Sehat (2)
+        </button>
+        <button type="button" data-category="Penutup & Minuman" class="category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all">
+          Minuman Sehat (4)
+        </button>
+      </div>
+
+      <!-- Recipe Cards Grid -->
+      <div id="recipe-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 2: Kuis Kandungan Gizi (3 Soal) -->
+  <section id="kuis-gizi" class="py-16 sm:py-20 bg-gradient-to-b from-emerald-50/80 via-emerald-50/40 to-amber-50/50 border-y border-emerald-100">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-9">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2.5">
+          <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+          <span>Evaluasi Pemahaman Gizi</span>
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-3">
+          Kuis Kandungan Gizi (3 Soal)
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Jawab 3 pertanyaan pilihan ganda tentang zat gizi dan manfaat bahan pada resep sehat untuk menguji pemahamanmu.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-xl shadow-emerald-900/5 border border-emerald-100 overflow-hidden">
+        <div id="quiz-top-bar" class="bg-emerald-700 text-white px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span id="quiz-step-pill" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold tracking-wide">
+              Soal 1/3
+            </span>
+            <span id="quiz-category-label" class="text-xs sm:text-sm text-emerald-100 font-medium hidden sm:inline">
+              Zat Gizi Makro
+            </span>
+          </div>
+          <div class="text-xs sm:text-sm font-semibold text-amber-200">
+            Skor: <span id="quiz-current-score" class="text-white font-extrabold">0</span>/3
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-emerald-100">
+          <div id="quiz-progress-fill" class="h-full bg-amber-500 transition-all duration-300" style="width: 33.33%"></div>
+        </div>
+
+        <div id="quiz-question-container" class="p-6 sm:p-8">
+          <h3 id="quiz-question-text" class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-snug mb-6">
+            Memuat soal...
+          </h3>
+
+          <div id="quiz-choices" class="space-y-3"></div>
+
+          <div id="quiz-explanation-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-up">
+            <div class="flex items-start gap-3">
+              <div id="quiz-feedback-badge" class="mt-0.5 shrink-0"></div>
+              <div>
+                <p id="quiz-feedback-heading" class="font-bold text-sm mb-1"></p>
+                <p id="quiz-feedback-explanation" class="text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button id="quiz-next-btn" type="button" class="hidden inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-all">
+              <span id="quiz-next-btn-text">Soal Berikutnya</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-summary-container" class="hidden p-7 sm:p-10 text-center animate-fade-up">
+          <div class="w-20 h-20 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-5">
+            <i data-lucide="award" class="w-10 h-10"></i>
+          </div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Hasil Kuis Kandungan Gizi</p>
+          <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-2">
+            Skor Akhir: <span id="quiz-final-score" class="text-emerald-600">0 / 3</span>
+          </h3>
+          <p id="quiz-summary-message" class="text-sm sm:text-base text-slate-600 max-w-md mx-auto mb-7 leading-relaxed">
+            Pesan hasil kuis.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button id="quiz-retry-btn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-all">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Ulangi Kuis</span>
+            </button>
+            <a href="#rating-ulasan" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-sm transition-all">
+              <i data-lucide="star" class="w-4 h-4"></i>
+              <span>Beri Rating Website</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature 3: Rating & Ulasan Publik (Terlihat oleh Semua Pengunjung / Perangkat) -->
+  <section id="rating-ulasan" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Heading -->
+      <div class="text-center max-w-2xl mx-auto mb-11">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2.5">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span>Forum Ulasan Bersama</span>
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mb-3">
+          Rating & Ulasan Keinformatifan Website
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Komentar dan penilaian yang kamu kirim akan disinkronkan secara publik sehingga <strong>dapat langsung dibaca oleh pengguna lain</strong> maupun dirimu sendiri.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Rating & Review Form -->
+        <div class="lg:col-span-5 bg-slate-50 rounded-3xl p-6 sm:p-7 border border-slate-200/80">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="font-display font-bold text-lg text-slate-900">Kirim Penilaianmu</h3>
+            <span id="sync-status-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>Sinkron Publik</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-5">Semua pengunjung website dapat melihat komentar yang kamu bagikan di sini.</p>
+
+          <form id="feedback-form" class="space-y-5">
+            <!-- Star Rating Selector (1 - 5) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Rating Keinformatifan (1–5 Bintang)</label>
+              <div id="rating-stars" class="flex items-center gap-1" role="radiogroup" aria-label="Pilih rating 1 sampai 5 bintang">
+                <button type="button" data-star="1" class="star-selector p-1.5 rounded-xl hover:bg-amber-100/70 transition-transform hover:scale-105 focus:outline-none" aria-label="1 bintang">
+                  <svg class="w-8 h-8 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="2" class="star-selector p-1.5 rounded-xl hover:bg-amber-100/70 transition-transform hover:scale-105 focus:outline-none" aria-label="2 bintang">
+                  <svg class="w-8 h-8 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="3" class="star-selector p-1.5 rounded-xl hover:bg-amber-100/70 transition-transform hover:scale-105 focus:outline-none" aria-label="3 bintang">
+                  <svg class="w-8 h-8 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="4" class="star-selector p-1.5 rounded-xl hover:bg-amber-100/70 transition-transform hover:scale-105 focus:outline-none" aria-label="4 bintang">
+                  <svg class="w-8 h-8 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+                <button type="button" data-star="5" class="star-selector p-1.5 rounded-xl hover:bg-amber-100/70 transition-transform hover:scale-105 focus:outline-none" aria-label="5 bintang">
+                  <svg class="w-8 h-8 text-amber-400 fill-current" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                </button>
+              </div>
+              <p id="rating-caption" class="text-xs font-semibold text-amber-700 mt-1.5">5/5 — Sangat Informatif</p>
+            </div>
+
+            <!-- Quick Tags -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Tag Cepat (Bisa pilih lebih dari satu)</label>
+              <div id="quick-tags-list" class="flex flex-wrap gap-2">
+                <button type="button" data-quick-tag="Penjelasan gizi jelas" class="quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all">
+                  Penjelasan gizi jelas
+                </button>
+                <button type="button" data-quick-tag="Video tutorial membantu" class="quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all">
+                  Video tutorial membantu
+                </button>
+                <button type="button" data-quick-tag="Resep mudah diikuti" class="quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all">
+                  Resep mudah diikuti
+                </button>
+                <button type="button" data-quick-tag="Info gizi lengkap" class="quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all">
+                  Info gizi lengkap
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Name -->
+            <div>
+              <label for="feedback-author" class="block text-xs font-bold text-slate-700 mb-1.5">Nama / Kelas (Opsional)</label>
+              <input type="text" id="feedback-author" placeholder="Contoh: Rina Putri - XI-5" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            </div>
+
+            <!-- Review Textarea -->
+            <div>
+              <label for="feedback-comment" class="block text-xs font-bold text-slate-700 mb-1.5">Ulasan atau Masukan</label>
+              <textarea id="feedback-comment" rows="3" required placeholder="Tuliskan pendapatmu tentang resep, video tutorial, dan informasi gizi di website ini..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></textarea>
+            </div>
+
+            <button id="submit-review-btn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Kirim & Publikasikan Ulasan</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Average Score & Public Reviews Display -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Real-Time Average Score Card -->
+          <div class="bg-gradient-to-br from-emerald-700 to-emerald-900 rounded-3xl p-6 sm:p-7 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div class="text-center sm:text-left">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Rata-Rata Rating Publik</span>
+              <div class="flex items-baseline justify-center sm:justify-start gap-2 mt-1">
+                <span id="avg-rating-value" class="font-display font-extrabold text-4xl sm:text-5xl">0.0</span>
+                <span class="text-base sm:text-lg text-emerald-200 font-semibold">/ 5.0</span>
+              </div>
+              <p class="text-xs sm:text-sm text-emerald-100 mt-1">
+                Dari <strong id="total-review-count" class="text-white">0</strong> ulasan pengunjung yang terlihat publik
+              </p>
+            </div>
+
+            <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-4 text-center">
+              <div id="avg-stars-visual" class="flex items-center justify-center gap-1 text-amber-300 mb-1.5"></div>
+              <span id="avg-status-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-emerald-100 text-xs font-bold">
+                Memuat...
+              </span>
+            </div>
+          </div>
+
+          <!-- Reviews List Header with Refresh Button -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Komentar & Ulasan Semua Pengunjung</h3>
+              <p class="text-xs text-slate-500">Komentar yang dikirim dari perangkat lain juga muncul di sini</p>
+            </div>
+            <button id="refresh-reviews-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-colors">
+              <i data-lucide="refresh-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
+              <span>Muat Ulang</span>
+            </button>
+          </div>
+
+          <!-- Reviews Container -->
+          <div id="reviews-container" class="space-y-4">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 py-10 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-display font-bold text-white text-sm sm:text-base">Sehat & Cerdas — Media Informasi Resep, Video & Gizi Pelajar</p>
+        <p class="text-xs text-slate-400 mt-0.5">Proyek Karya Ilmiah Kelas XI • SMAN 1 Kepanjen</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-medium text-slate-400">
+        <a href="#beranda" class="hover:text-emerald-400 transition-colors">Beranda</a>
+        <a href="#katalog-resep" class="hover:text-emerald-400 transition-colors">Resep & Video</a>
+        <a href="#kuis-gizi" class="hover:text-emerald-400 transition-colors">Kuis</a>
+        <a href="#rating-ulasan" class="hover:text-emerald-400 transition-colors">Ulasan Publik</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Recipe Detail & Video Modal -->
+  <div id="recipe-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-emerald-100 animate-fade-up">
+      <!-- Modal Sticky Header -->
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+        <div>
+          <span id="detail-modal-category" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">Kategori</span>
+          <h3 id="detail-modal-title" class="font-display font-extrabold text-xl text-slate-900">Judul Resep</h3>
+        </div>
+        <button id="close-detail-modal" type="button" aria-label="Tutup detail resep" class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-6">
+        <!-- Video Tutorial Pembuatan -->
+        <div class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-lg">
+          <div class="px-4 py-2.5 bg-slate-800/90 flex items-center justify-between gap-2 text-xs text-slate-200">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
+              <i data-lucide="youtube" class="w-4 h-4 text-red-500"></i>
+              <span>Video Tutorial Cara Pembuatan</span>
+            </span>
+            <a id="detail-video-external" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300 hover:text-amber-200 underline underline-offset-2">
+              <span>Buka di YouTube</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <div class="relative w-full aspect-video bg-black">
+            <iframe
+              id="detail-video-iframe"
+              class="w-full h-full"
+              src=""
+              title="Video Tutorial Pembuatan Resep"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Nutrition Grid -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+            <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+            <span>Rincian Kandungan Gizi per Porsi</span>
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+            <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3">
+              <p class="text-[11px] font-semibold text-amber-800">Kalori</p>
+              <p id="detail-kalori" class="font-display font-extrabold text-sm sm:text-base text-amber-950 mt-0.5">-</p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3">
+              <p class="text-[11px] font-semibold text-emerald-800">Karbohidrat</p>
+              <p id="detail-karbo" class="font-display font-extrabold text-sm sm:text-base text-emerald-950 mt-0.5">-</p>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3">
+              <p class="text-[11px] font-semibold text-emerald-800">Protein</p>
+              <p id="detail-protein" class="font-display font-extrabold text-sm sm:text-base text-emerald-950 mt-0.5">-</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+              <p class="text-[11px] font-semibold text-slate-600">Lemak</p>
+              <p id="detail-lemak" class="font-display font-extrabold text-sm sm:text-base text-slate-800 mt-0.5">-</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3">
+              <p class="text-[11px] font-semibold text-emerald-800">Serat</p>
+              <p id="detail-serat" class="font-display font-extrabold text-sm sm:text-base text-emerald-950 mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nutrition Benefit Box -->
+        <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-emerald-950 flex items-center gap-1.5 mb-1.5">
+            <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i>
+            <span>Manfaat Nutrisi bagi Tubuh & Konsentrasi Belajar</span>
+          </h4>
+          <p id="detail-manfaat" class="text-xs sm:text-sm text-emerald-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Cooking Method Highlight -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+          <i data-lucide="chef-hat" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <p class="text-xs sm:text-sm text-amber-950">
+            <strong>Metode Pengolahan Sehat:</strong> <span id="detail-metode"></span>
+          </p>
+        </div>
+
+        <!-- Ingredients & Steps -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs flex items-center justify-center">1</span>
+              <span>Daftar Bahan</span>
+            </h4>
+            <ul id="detail-bahan" class="space-y-2 text-xs sm:text-sm text-slate-700"></ul>
+          </div>
+
+          <div>
+            <h4 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">2</span>
+              <span>Langkah Pembuatan</span>
+            </h4>
+            <ol id="detail-cara" class="space-y-2.5 text-xs sm:text-sm text-slate-700 list-decimal list-inside"></ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button id="close-detail-modal-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm transition-colors">
+          Selesai Membaca & Menonton
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. DATA 14 RESEP MAKANAN (10) & MINUMAN SEHAT (4) + VIDEO TUTORIAL
+    // =========================================================================
+    const recipes = [
+      // --- 6 RESEP AWAL ---
+      {
+        id: 'sandwich-gandum-alpukat',
+        title: 'Sandwich Gandum Telur Alpukat',
+        category: 'Sarapan & Bekal',
+        method: 'Pemanggangan Ringan (Toasting)',
+        videoQuery: 'resep sandwich telur alpukat roti gandum sehat',
+        shortInfo: 'Roti gandum utuh, telur rebus, alpukat lokal, dan tomat segar untuk energi tahan lama.',
+        nutrition: { kalori: '340 kkal', karbo: '36 g', protein: '15 g', lemak: '14 g', serat: '7 g' },
+        benefit: 'Karbohidrat kompleks dan serat pada roti gandum utuh melepaskan glukosa secara bertahap sehingga membantu menjaga fokus belajar tanpa memicu rasa kantuk. Telur menyediakan asam amino lengkap dan alpukat menyumbang lemak tak jenuh tunggal yang baik bagi kesehatan otak.',
+        ingredients: [
+          '2 lembar roti gandum utuh',
+          '1 butir telur ayam rebus matang, iris tipis',
+          '1/2 buah alpukat matang, lumatkan dengan sedikit air jeruk nipis',
+          '2 iris tomat segar & 1 lembar selada',
+          'Sejumput lada hitam & garam secukupnya'
+        ],
+        steps: [
+          'Panggang roti gandum di atas wajan anti lengket tanpa minyak hingga sedikit hangat dan renyah.',
+          'Oleskan lumatan alpukat pada roti sebagai alternatif selai atau mayones tinggi lemak.',
+          'Susun daun selada, irisan tomat, dan telur rebus, lalu beri sedikit lada hitam.',
+          'Tutup dengan lembar roti lainnya dan potong menjadi dua bagian rapi.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fef3c7"/>
+            <path d="M24 76 L96 76 L88 44 Q60 32 32 44 Z" fill="#d97706"/>
+            <path d="M27 73 L93 73 L86 47 Q60 36 34 47 Z" fill="#f59e0b"/>
+            <rect x="26" y="68" width="68" height="6" rx="3" fill="#10b981"/>
+            <rect x="28" y="62" width="64" height="6" rx="3" fill="#ef4444"/>
+            <ellipse cx="60" cy="58" rx="22" ry="5.5" fill="#fef08a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'bubur-oat-ayam-suwir',
+        title: 'Bubur Oat Ayam Suwir Wortel',
+        category: 'Sarapan & Bekal',
+        method: 'Perebusan (Boiling)',
+        videoQuery: 'resep bubur oatmeal ayam gurih sehat praktis',
+        shortInfo: 'Oatmeal, suwiran dada ayam rebus, dan parutan wortel hangat yang ringan di perut.',
+        nutrition: { kalori: '310 kkal', karbo: '38 g', protein: '18 g', lemak: '8 g', serat: '6 g' },
+        benefit: 'Kandungan beta-glukan (serat larut) pada oat membantu menstabilkan gula darah dan memberi rasa kenyang lebih lama pada pagi hari. Daging ayam suwir menambah asupan protein untuk mendukung aktivitas fisik dan konsentrasi di sekolah.',
+        ingredients: [
+          '6 sdm rolled oat',
+          '80 g dada ayam rebus, suwir halus',
+          '2 sdm wortel parut halus',
+          '250 ml kaldu ayam rendah garam atau air matang',
+          '1 siung bawang putih cincang & daun bawang iris'
+        ],
+        steps: [
+          'Didihkan kaldu atau air bersama bawang putih cincang dan wortel parut.',
+          'Masukkan rolled oat dan masak dengan api kecil sambil diaduk selama 5–7 menit hingga mengental.',
+          'Tambahkan ayam suwir dan aduk rata hingga bumbu meresap.',
+          'Sajikan hangat dengan taburan daun bawang.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#ecfdf5"/>
+            <path d="M22 64 C22 92, 98 92, 98 64 Z" fill="#059669"/>
+            <ellipse cx="60" cy="64" rx="38" ry="11" fill="#fffbeb"/>
+            <circle cx="50" cy="62" r="6" fill="#f97316"/>
+            <circle cx="68" cy="63" r="6" fill="#10b981"/>
+          </svg>
+        `
+      },
+      {
+        id: 'rainbow-rice-bowl',
+        title: 'Rainbow Chicken Rice Bowl',
+        category: 'Makanan Utama',
+        method: 'Pemanggangan & Tumis Ringan',
+        videoQuery: 'resep chicken rice bowl sehat sayuran diet',
+        shortInfo: 'Beras merah/putih, ayam panggang madu, buncis, wortel, dan jagung manis.',
+        nutrition: { kalori: '420 kkal', karbo: '48 g', protein: '28 g', lemak: '10 g', serat: '6.5 g' },
+        benefit: 'Menghadirkan komposisi gizi lengkap dalam satu porsi makan siang. Protein tinggi dari dada ayam membantu pemulihan jaringan tubuh, sedangkan sayuran segar menyuplai vitamin A, serat, serta mineral untuk daya tahan tubuh.',
+        ingredients: [
+          '150 g nasi (campuran beras merah dan beras putih)',
+          '100 g dada ayam tanpa kulit, potong dadu',
+          '1 sdt madu murni & 1 siung bawang putih cincang',
+          '50 g buncis iris, wortel dadu, dan jagung pipil',
+          '1 sdt minyak sayur untuk menumis'
+        ],
+        steps: [
+          'Lumuri potongan ayam dengan bawang putih cincang, madu, dan sedikit lada.',
+          'Panggang ayam di wajan anti lengket dengan sedikit minyak hingga matang.',
+          'Tumis singkat buncis, wortel, dan jagung pipil selama 3 menit agar tetap renyah dan bernutrisi.',
+          'Tata nasi di mangkuk lalu beri topping ayam panggang dan sayuran.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#d1fae5"/>
+            <path d="M22 62 C22 92, 98 92, 98 62 Z" fill="#047857"/>
+            <ellipse cx="60" cy="62" rx="38" ry="11" fill="#f8fafc"/>
+            <circle cx="47" cy="59" r="9" fill="#d97706"/>
+            <circle cx="69" cy="58" r="8" fill="#f97316"/>
+            <circle cx="59" cy="64" r="6" fill="#10b981"/>
+          </svg>
+        `
+      },
+      {
+        id: 'pepes-ikan-kembung',
+        title: 'Pepes Ikan Kembung Daun Pisang',
+        category: 'Makanan Utama',
+        method: 'Pengukusan (Steaming)',
+        videoQuery: 'resep pepes ikan kembung kemangi kukus enak',
+        shortInfo: 'Ikan kembung lokal kaya omega-3, kemangi, tomat, dan bumbu rempah dikukus daun pisang.',
+        nutrition: { kalori: '295 kkal', karbo: '12 g', protein: '27 g', lemak: '14 g', serat: '3.5 g' },
+        benefit: 'Ikan kembung merupakan sumber asam lemak omega-3 dan protein tinggi yang sangat mendukung fungsi otak serta daya ingat. Mengukus dengan daun pisang menghasilkan aroma harum alami tanpa memerlukan minyak goreng berlebih.',
+        ingredients: [
+          '1 ekor ikan kembung segar (sekitar 150 g), bersihkan',
+          'Segenggam daun kemangi & 1 buah tomat potong tipis',
+          'Bumbu halus: bawang merah, bawang putih, kunyit, jahe, kemiri sangrai',
+          '1 lembar daun salam & daun pisang untuk membungkus'
+        ],
+        steps: [
+          'Lumuri ikan kembung dengan bumbu halus, irisan tomat, dan daun kemangi.',
+          'Letakkan ikan di atas lembaran daun pisang yang dialasi daun salam, lalu bungkus dan semat.',
+          'Kukus selama 25–30 menit hingga ikan matang dan bumbu meresap.',
+          'Buka bungkusan dan sajikan hangat bersama nasi.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#dcfce7"/>
+            <ellipse cx="60" cy="62" rx="40" ry="18" fill="#16a34a"/>
+            <ellipse cx="60" cy="62" rx="33" ry="12" fill="#4ade80"/>
+            <ellipse cx="60" cy="62" rx="20" ry="7" fill="#fef08a"/>
+          </svg>
+        `
+      },
+      {
+        id: 'dimsum-ayam-sayur-kukus',
+        title: 'Dimsum Ayam Sayur Kukus',
+        category: 'Camilan Sehat',
+        method: 'Pengukusan (Steaming)',
+        videoQuery: 'resep dimsum ayam sayur kukus lembut sehat',
+        shortInfo: 'Camilan kukus berbahan daging dada ayam, wortel, bayam, dan jamur tanpa digoreng.',
+        nutrition: { kalori: '240 kkal', karbo: '24 g', protein: '20 g', lemak: '6 g', serat: '4 g' },
+        benefit: 'Teknik kukus menjaga keutuhan zat gizi sekaligus menekan kadar lemak jenuh dibandingkan gorengan. Kombinasi protein dada ayam, zat besi pada bayam, dan vitamin A dari wortel menjadikannya camilan padat gizi bagi pelajar.',
+        ingredients: [
+          '150 g daging dada ayam giling',
+          '30 g wortel parut halus',
+          '25 g daun bayam & jamur tiram cincang halus',
+          '1 sdm tepung tapioka & 1 putih telur',
+          '8 lembar kulit dimsum, bawang putih halus & lada'
+        ],
+        steps: [
+          'Campur ayam giling, bayam, jamur, sebagian wortel parut, putih telur, tapioka, dan bumbu.',
+          'Sendokkan adonan ke kulit dimsum dan lipat sisi-sisinya.',
+          'Beri sedikit parutan wortel di bagian atas sebagai hiasan alami.',
+          'Kukus selama 15–20 menit hingga matang.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fffbeb"/>
+            <rect x="24" y="74" width="72" height="11" rx="4" fill="#b45309"/>
+            <path d="M32 74 C32 52, 56 52, 56 74 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M64 74 C64 52, 88 52, 88 74 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="44" cy="56" r="2.8" fill="#f97316"/>
+            <circle cx="76" cy="56" r="2.8" fill="#10b981"/>
+          </svg>
+        `
+      },
+      {
+        id: 'smoothie-mangga-yogurt',
+        title: 'Smoothie Mangga Yogurt Rendah Gula',
+        category: 'Penutup & Minuman',
+        method: 'Blender Tanpa Gula Tambahan',
+        videoQuery: 'resep smoothie mangga yogurt sehat tanpa gula',
+        shortInfo: 'Mangga matang, plain yogurt rendah lemak, dan es batu tanpa tambahan gula pasir.',
+        nutrition: { kalori: '185 kkal', karbo: '29 g', protein: '9 g', lemak: '3.5 g', serat: '4.5 g' },
+        benefit: 'Menyegarkan tenggorokan saat cuaca panas tanpa lonjakan gula berlebih seperti minuman kemasan berpemanis. Mangga kaya vitamin C dan serat, sedangkan yogurt menyediakan kalsium serta probiotik untuk kesehatan pencernaan.',
+        ingredients: [
+          '120 g daging buah mangga matang potong dadu',
+          '100 ml plain yogurt rendah lemak (tanpa rasa manis berlebih)',
+          '50 ml air dingin atau es batu secukupnya',
+          '1 sdt biji selasih yang sudah direndam air (opsional)'
+        ],
+        steps: [
+          'Masukkan potongan mangga, plain yogurt, dan air dingin ke dalam blender.',
+          'Blender hingga bertekstur lembut dan tercampur rata.',
+          'Tuang ke gelas saji dan tambahkan biji selasih bila suka.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fef3c7"/>
+            <path d="M38 38 L82 38 L76 92 Q60 97 44 92 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2.5"/>
+            <path d="M40 50 L80 50 L76 90 Q60 95 44 90 Z" fill="#fbbf24"/>
+            <line x1="68" y1="22" x2="58" y2="56" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+
+      // --- 5 TAMBAHAN MAKANAN SEHAT ---
+      {
+        id: 'nasi-bakar-tongkol-kemangi',
+        title: 'Nasi Bakar Tongkol Suwir Kemangi',
+        category: 'Makanan Utama',
+        method: 'Pengukusan & Pemanggangan Daun Pisang',
+        videoQuery: 'resep nasi bakar tongkol suwir kemangi sehat',
+        shortInfo: 'Nasi pulen berbumbu rempah dengan isian ikan tongkol suwir dan daun kemangi segar.',
+        nutrition: { kalori: '390 kkal', karbo: '49 g', protein: '24 g', lemak: '9 g', serat: '4.5 g' },
+        benefit: 'Ikan tongkol lokal kaya akan protein tinggi, zat besi, dan asam lemak omega-3 yang membantu mencegah anemia serta meningkatkan daya konsentrasi pelajar. Proses membakar dalam daun pisang memberi aroma khas tanpa minyak goreng berlebih.',
+        ingredients: [
+          '150 g nasi putih atau nasi merah pulen',
+          '90 g daging ikan tongkol kukus, suwir halus',
+          'Segenggam daun kemangi segar & 2 buah cabai merah iris (opsional)',
+          '2 siung bawang merah, 1 siung bawang putih, serai & daun salam',
+          'Daun pisang untuk membungkus'
+        ],
+        steps: [
+          'Tumis bawang merah, bawang putih, serai, dan daun salam dengan 1 sdt minyak hingga harum, lalu masukkan tongkol suwir dan kemangi.',
+          'Siapkan daun pisang, tata nasi lalu beri isian tongkol suwir kemangi di tengahnya.',
+          'Gulung daun pisang rapat dan semat kedua ujungnya dengan lidi.',
+          'Bakar di atas teflon anti lengket selama 5–7 menit hingga daun pisang harum kecokelatan.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#ecfdf5"/>
+            <rect x="20" y="44" width="80" height="32" rx="16" fill="#15803d"/>
+            <rect x="28" y="49" width="64" height="22" rx="11" fill="#4ade80"/>
+            <line x1="40" y1="44" x2="40" y2="76" stroke="#14532d" stroke-width="2.5"/>
+            <line x1="60" y1="44" x2="60" y2="76" stroke="#14532d" stroke-width="2.5"/>
+            <line x1="80" y1="44" x2="80" y2="76" stroke="#14532d" stroke-width="2.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 'tahu-kukus-telur-sayur',
+        title: 'Tahu Kukus Isi Telur & Sayuran',
+        category: 'Makanan Utama',
+        method: 'Pengukusan (Steaming)',
+        videoQuery: 'resep tahu kukus telur sayur sehat tanpa minyak',
+        shortInfo: 'Tahu putih halus yang dikukus bersama telur kocok, wortel, brokoli, dan daun bawang.',
+        nutrition: { kalori: '260 kkal', karbo: '14 g', protein: '21 g', lemak: '12 g', serat: '4 g' },
+        benefit: 'Perpaduan protein nabati dari tahu kedelai lokal dan protein hewani dari telur menghasilkan profil asam amino lengkap untuk pertumbuhan remaja. Brokoli dan wortel menambah antioksidan serta vitamin C.',
+        ingredients: [
+          '2 buah tahu putih ukuran sedang, haluskan',
+          '1 butir telur ayam, kocok lepas',
+          '30 g brokoli cincang halus & 2 sdm wortel parut',
+          '1 batang daun bawang iris tipis',
+          '1 siung bawang putih halus, lada & garam secukupnya'
+        ],
+        steps: [
+          'Campurkan tahu putih yang sudah dihaluskan dengan telur kocok dan bawang putih halus.',
+          'Masukkan brokoli cincang, wortel parut, daun bawang, lada, dan garam, lalu aduk rata.',
+          'Tuang adonan ke dalam cetakan tahan panas atau mangkuk kecil.',
+          'Kukus selama 20 menit hingga padat dan matang sempurna.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fef3c7"/>
+            <rect x="30" y="38" width="60" height="46" rx="10" fill="#fde68a" stroke="#f59e0b" stroke-width="2.5"/>
+            <circle cx="48" cy="56" r="5" fill="#10b981"/>
+            <circle cx="70" cy="54" r="4.5" fill="#f97316"/>
+            <circle cx="58" cy="69" r="5" fill="#10b981"/>
+          </svg>
+        `
+      },
+      {
+        id: 'vietnamese-spring-roll-ayam',
+        title: 'Salad Roll Sayur & Dada Ayam',
+        category: 'Sarapan & Bekal',
+        method: 'Tanpa Goreng (Fresh Roll)',
+        videoQuery: 'resep vietnamese spring roll ayam sayur sehat',
+        shortInfo: 'Gulungan rice paper berisi selada, wortel, timun, bihun jagung, dan dada ayam rebus.',
+        nutrition: { kalori: '275 kkal', karbo: '35 g', protein: '19 g', lemak: '5 g', serat: '5.5 g' },
+        benefit: 'Menu bekal praktis yang sangat rendah lemak jenuh karena tidak melalui proses penggorengan sama sekali. Sayuran mentah segar menjaga kandungan enzim alami, vitamin, serta serat agar pencernaan tetap lancar.',
+        ingredients: [
+          '3 lembar rice paper',
+          '70 g dada ayam rebus, iris memanjang',
+          '1 genggam bihun jagung seduh air panas',
+          'Irisan memanjang wortel, mentimun, dan daun selada segar',
+          'Saus cocolan: 1 sdm selai kacang halus + air hangat + perasan jeruk nipis'
+        ],
+        steps: [
+          'Celupkan selembar rice paper ke dalam air matang suhu ruang selama 3 detik hingga lentur.',
+          'Letakkan di piring datar, susun daun selada, bihun jagung, wortel, mentimun, dan irisan ayam.',
+          'Lipat sisi kiri dan kanan rice paper, lalu gulung perlahan hingga padat.',
+          'Sajikan bersama saus kacang jeruk nipis rendah gula.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#d1fae5"/>
+            <rect x="26" y="42" width="68" height="36" rx="18" fill="#f8fafc" stroke="#10b981" stroke-width="2.5"/>
+            <circle cx="46" cy="60" r="8" fill="#10b981"/>
+            <circle cx="60" cy="60" r="8" fill="#f97316"/>
+            <circle cx="74" cy="60" r="8" fill="#fbbf24"/>
+          </svg>
+        `
+      },
+      {
+        id: 'overnight-oats-pisang-chia',
+        title: 'Overnight Oats Pisang & Chia Seed',
+        category: 'Sarapan & Bekal',
+        method: 'Perendaman Dingin (No-Cook)',
+        videoQuery: 'resep overnight oats pisang chia seed sehat',
+        shortInfo: 'Rolled oat yang direndam susu rendah lemak dengan potongan pisang lokal dan biji chia.',
+        nutrition: { kalori: '330 kkal', karbo: '47 g', protein: '13 g', lemak: '9 g', serat: '8.5 g' },
+        benefit: 'Biji chia mengandung asam lemak omega-3 nabati dan serat tinggi, sedangkan pisang lokal menyuplai kalium untuk mencegah kelelahan otot dan menjaga kelancaran aliran oksigen ke otak saat belajar pagi.',
+        ingredients: [
+          '5 sdm rolled oat',
+          '120 ml susu UHT plain rendah lemak',
+          '1 sdm biji chia (chia seed)',
+          '1 buah pisang raja atau pisang ambon matang, iris bulat',
+          '1 sdt madu murni (opsional)'
+        ],
+        steps: [
+          'Masukkan rolled oat, biji chia, dan susu rendah lemak ke dalam wadah kaca atau jar bertutup.',
+          'Aduk hingga tercampur rata, tutup rapat, lalu simpan di kulkas minimal 4 jam atau semalaman.',
+          'Saat pagi hari, keluarkan dari kulkas dan tambahkan irisan pisang segar di atasnya.',
+          'Siap disantap langsung sebagai sarapan sehat sebelum berangkat sekolah.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fffbeb"/>
+            <rect x="36" y="34" width="48" height="56" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+            <rect x="39" y="54" width="42" height="33" rx="9" fill="#fef3c7"/>
+            <circle cx="51" cy="48" r="6" fill="#fbbf24"/>
+            <circle cx="69" cy="48" r="6" fill="#fbbf24"/>
+          </svg>
+        `
+      },
+      {
+        id: 'bola-ubi-ungu-kukus-wijen',
+        title: 'Bola Ubi Ungu Kukus Tabur Wijen',
+        category: 'Camilan Sehat',
+        method: 'Pengukusan (Steaming)',
+        videoQuery: 'resep bola ubi ungu kukus sehat tanpa goreng',
+        shortInfo: 'Camilan manis alami dari ubi ungu lokal kaya antosianin dengan taburan wijen sangrai.',
+        nutrition: { kalori: '215 kkal', karbo: '42 g', protein: '4.5 g', lemak: '3 g', serat: '5 g' },
+        benefit: 'Warna ungu pekat pada ubi ungu berasal dari pigmen antosianin yang berfungsi sebagai antioksidan pelindung sel otak dan mata dari kelelahan menatap layar. Tanpa digoreng sehingga sangat ramah bagi kesehatan jantung.',
+        ingredients: [
+          '150 g ubi ungu lokal, kupas dan potong-potong',
+          '1 sdm tepung tapioka atau oat halus',
+          '1 sdt madu murni (jika ubi kurang manis)',
+          '1 sdm biji wijen putih sangrai untuk baluran',
+          'Sejumput garam'
+        ],
+        steps: [
+          'Kukus potongan ubi ungu selama 15 menit hingga empuk, lalu haluskan selagi hangat.',
+          'Campurkan ubi halus dengan tepung tapioka, madu, dan sejumput garam hingga bisa dipulung.',
+          'Bentuk adonan menjadi bola-bola kecil seukuran sekali suap.',
+          'Gulingkan ke atas wijen sangrai dan kukus kembali selama 5 menit agar set.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#f3e8ff"/>
+            <circle cx="46" cy="66" r="16" fill="#7e22ce"/>
+            <circle cx="74" cy="66" r="16" fill="#9333ea"/>
+            <circle cx="60" cy="46" r="16" fill="#6b21a8"/>
+            <circle cx="57" cy="43" r="1.5" fill="#fef08a"/>
+            <circle cx="64" cy="47" r="1.5" fill="#fef08a"/>
+            <circle cx="44" cy="64" r="1.5" fill="#fef08a"/>
+            <circle cx="76" cy="64" r="1.5" fill="#fef08a"/>
+          </svg>
+        `
+      },
+
+      // --- 3 TAMBAHAN MINUMAN SEHAT ---
+      {
+        id: 'jus-alpukat-cokelat-kurma',
+        title: 'Jus Alpukat Cokelat Kurma Tanpa Gula',
+        category: 'Penutup & Minuman',
+        method: 'Blender Pemanis Alami Kurma',
+        videoQuery: 'resep jus alpukat kurma coklat sehat tanpa gula',
+        shortInfo: 'Alpukat mentega lokal, bubuk kakao murni, dan kurma sebagai pemanis alami kaya serat.',
+        nutrition: { kalori: '235 kkal', karbo: '26 g', protein: '5 g', lemak: '13 g', serat: '6.5 g' },
+        benefit: 'Mengganti kental manis tinggi gula dengan kurma utuh dan bubuk kakao murni memberikan asupan zat besi, kalium, serat, serta lemak sehat nabati yang membantu menjaga stamina belajar tanpa lonjakan gula darah.',
+        ingredients: [
+          '100 g daging buah alpukat matang',
+          '2 butir kurma (buang bijinya, rendam air hangat 5 menit)',
+          '1 sdt bubuk cokelat (kakao) murni tanpa gula',
+          '120 ml susu rendah lemak atau air dingin',
+          'Es batu secukupnya'
+        ],
+        steps: [
+          'Masukkan daging alpukat, kurma lunak, bubuk kakao murni, dan susu rendah lemak ke dalam blender.',
+          'Tambahkan es batu secukupnya lalu blender hingga halus dan lembut.',
+          'Tuang ke dalam gelas saji dan nikmati segera selagi dingin.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#ecfdf5"/>
+            <path d="M38 36 L82 36 L76 92 Q60 97 44 92 Z" fill="#bbf7d0" stroke="#059669" stroke-width="2.5"/>
+            <path d="M40 48 L80 48 L76 90 Q60 95 44 90 Z" fill="#4ade80"/>
+            <path d="M41 48 Q60 54 79 48 L79 54 Q60 60 41 54 Z" fill="#78350f"/>
+          </svg>
+        `
+      },
+      {
+        id: 'infused-water-lemon-mentimun',
+        title: 'Infused Water Lemon Mentimun & Mint',
+        category: 'Penutup & Minuman',
+        method: 'Perendaman Dingin (Cold Infusion)',
+        videoQuery: 'cara membuat infused water lemon timun mint segar',
+        shortInfo: 'Air mineral segar dengan irisan lemon lokal, mentimun, dan daun mint tanpa kalori berlebih.',
+        nutrition: { kalori: '15 kkal', karbo: '3.5 g', protein: '0.5 g', lemak: '0 g', serat: '0.5 g' },
+        benefit: 'Menjaga hidrasi otak tetap optimal selama jam pelajaran berlangsung. Dehidrasi ringan dapat menurunkan konsentrasi dan memicu sakit kepala; lemon menyumbang vitamin C sedangkan mentimun memberi sensasi segar alami.',
+        ingredients: [
+          '500 ml air mineral dingin',
+          '3 iris tipis buah lemon segar (cuci bersih kulitnya)',
+          '5 iris tipis mentimun segar',
+          '4 lembar daun mint segar'
+        ],
+        steps: [
+          'Cuci bersih buah lemon, mentimun, dan daun mint di bawah air mengalir.',
+          'Masukkan irisan lemon, mentimun, dan daun mint ke dalam botol minum atau pitcher.',
+          'Tuangkan 500 ml air mineral lalu simpan di kulkas selama 1–2 jam agar sari segarnya menyatu.',
+          'Bawa dalam botol minum ke sekolah sebagai teman belajar.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#e0f2fe"/>
+            <rect x="42" y="28" width="36" height="64" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+            <rect x="45" y="42" width="30" height="47" rx="7" fill="#bae6fd"/>
+            <circle cx="56" cy="60" r="7" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+            <circle cx="65" cy="74" r="6" fill="#4ade80"/>
+          </svg>
+        `
+      },
+      {
+        id: 'wedang-jahe-sereh-madu',
+        title: 'Wedang Jahe Sereh Madu Hangat',
+        category: 'Penutup & Minuman',
+        method: 'Perebusan Rempah Tradisional',
+        videoQuery: 'resep wedang jahe sereh madu hangat sehat',
+        shortInfo: 'Minuman herbal hangat dari jahe emprit, batang sereh, dan madu murni untuk daya tahan tubuh.',
+        nutrition: { kalori: '55 kkal', karbo: '14 g', protein: '0.3 g', lemak: '0 g', serat: '0.5 g' },
+        benefit: 'Jahe mengandung senyawa aktif gingerol yang bersifat antiinflamasi dan menghangatkan saluran pernapasan, sementara sereh kaya antioksidan. Sangat baik diminum saat cuaca hujan atau setelah belajar malam.',
+        ingredients: [
+          '1 ruas jahe segar (sekitar 25 g), cuci bersih dan memarkan',
+          '1 batang sereh bagian putih, memarkan',
+          '300 ml air matang',
+          '1 sdt madu murni (ditambahkan saat air sudah hangat)'
+        ],
+        steps: [
+          'Rebus 300 ml air bersama jahe memar dan batang sereh selama 8–10 menit hingga aroma rempah keluar.',
+          'Saring air rebusan ke dalam gelas saji dan diamkan 2 menit hingga suhu turun menjadi hangat.',
+          'Tambahkan 1 sdt madu murni lalu aduk rata agar nutrisi madu tetap terjaga.'
+        ],
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <rect width="120" height="120" rx="18" fill="#fffbeb"/>
+            <path d="M36 48 L84 48 L78 88 Q60 94 42 88 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <path d="M38 56 L82 56 L77 86 Q60 92 43 86 Z" fill="#f59e0b"/>
+            <path d="M52 38 Q48 30 53 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M66 38 Q62 30 67 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. DATA KUIS KANDUNGAN GIZI (TEPAT 3 SOAL)
+    // =========================================================================
+    const quizData = [
+      {
+        stepLabel: 'Soal 1/3',
+        topic: 'Zat Gizi Makro & Komposisi',
+        question: 'Pada resep "Sandwich Gandum Telur Alpukat", kombinasi roti gandum utuh dan telur rebus membantu menjaga fokus belajar siswa karena...',
+        options: [
+          'Roti gandum melepaskan energi secara bertahap dan telur memberi protein untuk fungsi tubuh & otak',
+          'Roti gandum tinggi gula sederhana yang memberi energi instan selama 5 menit lalu mengantuk',
+          'Telur rebus mengandung kafein tinggi pengganti kopi',
+          'Serat pada roti gandum menghentikan penyerapan seluruh nutrisi'
+        ],
+        correctIndex: 0,
+        explanation: 'Roti gandum utuh kaya karbohidrat kompleks dan serat sehingga gula darah lebih stabil dan tidak memicu kantuk, sementara telur menyediakan protein berkualitas untuk tubuh dan otak.'
+      },
+      {
+        stepLabel: 'Soal 2/3',
+        topic: 'Teknik Pengolahan Rendah Lemak',
+        question: 'Mengapa resep seperti "Dimsum Ayam Sayur Kukus" dan "Pepes Ikan Kembung" lebih dianjurkan dibanding makanan yang digoreng rendam (deep frying)?',
+        options: [
+          'Karena mengukus otomatis menghilangkan semua protein pada daging dan ikan',
+          'Karena mengukus menjaga nutrisi lebih baik sekaligus menghindari tambahan lemak jenuh dari minyak berlebih',
+          'Karena makanan kukus selalu memiliki kalori lebih tinggi daripada gorengan',
+          'Karena teknik kukus membuat makanan tidak perlu memperhatikan kebersihan bahan'
+        ],
+        correctIndex: 1,
+        explanation: 'Mengukus (steaming) tidak menggunakan minyak goreng berlebih sehingga kadar lemak jenuh lebih rendah, sekaligus mempertahankan kandungan gizi dan cita rasa alami bahan makanan.'
+      },
+      {
+        stepLabel: 'Soal 3/3',
+        topic: 'Manfaat Buah, Sayur & Minuman Sehat',
+        question: 'Apa keunggulan memilih "Smoothie Mangga Yogurt Rendah Gula" atau "Jus Alpukat Kurma" dibanding minuman kemasan manis berlebih bagi pelajar?',
+        options: [
+          'Mengandung pewarna buatan dan pemanis berlebih yang menyegarkan',
+          'Menyediakan vitamin, serat, dan nutrisi alami tanpa lonjakan gula berlebih yang memicu lemas',
+          'Bebas dari vitamin dan serat sehingga mudah dicerna tanpa ampas',
+          'Menggantikan kebutuhan minum air putih sepanjang hari'
+        ],
+        correctIndex: 1,
+        explanation: 'Minuman berbahan buah segar dan pemanis alami memberikan vitamin, mineral, dan serat sekaligus membantu menghindari konsumsi gula rafinasi berlebih.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. SISTEM KOMENTAR PUBLIK BERSAMA (TERLIHAT OLEH SEMUA ORANG)
+    // =========================================================================
+    const LOCAL_CACHE_KEY = 'sehat_cerdas_sman1kepanjen_shared_reviews_cache_v3';
+    const SHARED_TOPIC_ID = 'sehat-cerdas-sman1kepanjen-ulasan-publik-2026';
+    const PUBLIC_SYNC_URL = `https://kvdb.io/A2x9kLmPqR7vN4wTz8YjBc/${SHARED_TOPIC_ID}`;
+
+    let cachedReviews = [];
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-emerald-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto animate-fade-up';
+      toast.innerHTML = `
+        <svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    // =========================================================================
+    // KATALOG RESEP & MODAL VIDEO + DETAIL
+    // =========================================================================
+    let activeCategory = 'Semua Menu';
+
+    function renderRecipeCatalog() {
+      const grid = document.getElementById('recipe-grid');
+      const filteredRecipes = activeCategory === 'Semua Menu'
+        ? recipes
+        : recipes.filter(item => item.category === activeCategory);
+
+      grid.innerHTML = filteredRecipes.map(recipe => `
+        <article class="recipe-card bg-white rounded-3xl border border-slate-200/90 p-5 flex flex-col justify-between animate-fade-up">
+          <div>
+            <!-- Top Illustration & Category -->
+            <div class="flex items-start gap-3.5 mb-3.5">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 border border-slate-100">
+                ${recipe.svg}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700">
+                    ${escapeHtml(recipe.category)}
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600">
+                    <i data-lucide="play" class="w-2.5 h-2.5 fill-current"></i>
+                    <span>Video</span>
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
+                  ${escapeHtml(recipe.title)}
+                </h3>
+                <p class="text-[11px] font-semibold text-amber-700 mt-0.5">
+                  ${escapeHtml(recipe.method)} • ${escapeHtml(recipe.nutrition.kalori)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Short Info -->
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+              ${escapeHtml(recipe.shortInfo)}
+            </p>
+          </div>
+
+          <!-- Open Detail & Video Modal Button -->
+          <button type="button" onclick="openRecipeModal('${recipe.id}')" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white font-semibold text-xs sm:text-sm border border-emerald-200 hover:border-emerald-600 transition-all">
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>Lihat Resep, Video & Gizi</span>
+          </button>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category;
+        document.querySelectorAll('.category-btn').forEach(b => {
+          b.className = 'category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all';
+        });
+        btn.className = 'category-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all';
+        renderRecipeCatalog();
+      });
+    });
+
+    const detailModal = document.getElementById('recipe-detail-modal');
+    const videoIframe = document.getElementById('detail-video-iframe');
+
+    function openRecipeModal(id) {
+      const recipe = recipes.find(r => r.id === id);
+      if (!recipe) return;
+
+      document.getElementById('detail-modal-category').textContent = recipe.category;
+      document.getElementById('detail-modal-title').textContent = recipe.title;
+      document.getElementById('detail-kalori').textContent = recipe.nutrition.kalori;
+      document.getElementById('detail-karbo').textContent = recipe.nutrition.karbo;
+      document.getElementById('detail-protein').textContent = recipe.nutrition.protein;
+      document.getElementById('detail-lemak').textContent = recipe.nutrition.lemak;
+      document.getElementById('detail-serat').textContent = recipe.nutrition.serat;
+      document.getElementById('detail-manfaat').textContent = recipe.benefit;
+      document.getElementById('detail-metode').textContent = recipe.method;
+
+      const encodedQuery = encodeURIComponent(recipe.videoQuery);
+      videoIframe.src = `https://www.youtube.com/embed?listType=search&list=${encodedQuery}`;
+      document.getElementById('detail-video-external').href = `https://www.youtube.com/results?search_query=${encodedQuery}`;
+
+      document.getElementById('detail-bahan').innerHTML = recipe.ingredients
+        .map(item => `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span><span>${escapeHtml(item)}</span></li>`)
+        .join('');
+
+      document.getElementById('detail-cara').innerHTML = recipe.steps
+        .map(step => `<li class="leading-relaxed">${escapeHtml(step)}</li>`)
+        .join('');
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeRecipeModal() {
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      videoIframe.src = '';
+    }
+
+    document.getElementById('close-detail-modal').addEventListener('click', closeRecipeModal);
+    document.getElementById('close-detail-modal-btn').addEventListener('click', closeRecipeModal);
+    detailModal.addEventListener('click', e => {
+      if (e.target === detailModal) closeRecipeModal();
+    });
+
+    // =========================================================================
+    // KUIS KANDUNGAN GIZI (3 SOAL)
+    // =========================================================================
+    let quizIndex = 0;
+    let quizScore = 0;
+    let isAnswered = false;
+
+    const stepPillEl = document.getElementById('quiz-step-pill');
+    const topicLabelEl = document.getElementById('quiz-category-label');
+    const currentScoreEl = document.getElementById('quiz-current-score');
+    const progressFillEl = document.getElementById('quiz-progress-fill');
+    const questionTextEl = document.getElementById('quiz-question-text');
+    const choicesEl = document.getElementById('quiz-choices');
+    const explanationBoxEl = document.getElementById('quiz-explanation-box');
+    const nextBtnEl = document.getElementById('quiz-next-btn');
+    const nextBtnTextEl = document.getElementById('quiz-next-btn-text');
+    const questionContainerEl = document.getElementById('quiz-question-container');
+    const summaryContainerEl = document.getElementById('quiz-summary-container');
+    const quizTopBarEl = document.getElementById('quiz-top-bar');
+
+    function renderQuizQuestion() {
+      isAnswered = false;
+      const item = quizData[quizIndex];
+      const total = quizData.length;
+
+      stepPillEl.textContent = item.stepLabel;
+      topicLabelEl.textContent = item.topic;
+      currentScoreEl.textContent = quizScore;
+      progressFillEl.style.width = `${((quizIndex + 1) / total) * 100}%`;
+      questionTextEl.textContent = item.question;
+
+      explanationBoxEl.classList.add('hidden');
+      nextBtnEl.classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      choicesEl.innerHTML = item.options.map((opt, idx) => `
+        <button type="button" onclick="selectQuizOption(${idx})" class="quiz-choice-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 transition-all flex items-start gap-3.5 group">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">
+            ${letters[idx]}
+          </span>
+          <span class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed pt-0.5">${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectQuizOption(choiceIdx) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const item = quizData[quizIndex];
+      const correct = choiceIdx === item.correctIndex;
+      const buttons = document.querySelectorAll('.quiz-choice-btn');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-emerald-400', 'hover:bg-emerald-50/50');
+        const badge = btn.querySelector('span:first-child');
+
+        if (idx === item.correctIndex) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          badge.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+        } else if (idx === choiceIdx && !correct) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-red-400', 'bg-red-50');
+          badge.className = 'w-7 h-7 rounded-lg bg-red-500 text-white font-bold text-xs flex items-center justify-center shrink-0';
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      if (correct) {
+        quizScore += 1;
+        currentScoreEl.textContent = quizScore;
+      }
+
+      explanationBoxEl.className = `mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-up ${
+        correct
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+          : 'bg-amber-50 border-amber-200 text-amber-950'
+      }`;
+
+      document.getElementById('quiz-feedback-badge').innerHTML = correct
+        ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`
+        : `<i data-lucide="info" class="w-5 h-5 text-amber-600"></i>`;
+
+      document.getElementById('quiz-feedback-heading').textContent = correct
+        ? 'Tepat Sekali!'
+        : 'Belum Tepat — Penjelasan Singkat:';
+
+      document.getElementById('quiz-feedback-explanation').textContent = item.explanation;
+
+      nextBtnTextEl.textContent = quizIndex < quizData.length - 1 ? 'Soal Berikutnya' : 'Lihat Skor Akhir';
+      nextBtnEl.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    nextBtnEl.addEventListener('click', () => {
+      if (quizIndex < quizData.length - 1) {
+        quizIndex += 1;
+        renderQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    });
+
+    function showQuizSummary() {
+      questionContainerEl.classList.add('hidden');
+      quizTopBarEl.classList.add('hidden');
+      progressFillEl.parentElement.classList.add('hidden');
+      summaryContainerEl.classList.remove('hidden');
+
+      document.getElementById('quiz-final-score').textContent = `${quizScore} / ${quizData.length}`;
+      const msgEl = document.getElementById('quiz-summary-message');
+
+      if (quizScore === 3) {
+        msgEl.textContent = 'Hebat! Semua jawabanmu benar. Kamu sudah memahami kandungan gizi dan manfaat makanan sehat dengan sangat baik.';
+      } else if (quizScore === 2) {
+        msgEl.textContent = 'Bagus! Pemahamanmu sudah cukup kuat. Yuk cek kembali detail resep di atas dan coba ulangi kuisnya.';
+      } else {
+        msgEl.textContent = 'Terima kasih sudah mengikuti kuis! Baca kembali informasi nutrisi pada resep sehat lalu ulangi kuis untuk memperdalam pemahaman.';
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById('quiz-retry-btn').addEventListener('click', () => {
+      quizIndex = 0;
+      quizScore = 0;
+      summaryContainerEl.classList.add('hidden');
+      questionContainerEl.classList.remove('hidden');
+      quizTopBarEl.classList.remove('hidden');
+      progressFillEl.parentElement.classList.remove('hidden');
+      renderQuizQuestion();
+    });
+
+    // =========================================================================
+    // RATING & ULASAN PUBLIK BERSAMA (TERLIHAT OLEH SEMUA PENGUNJUNG)
+    // =========================================================================
+    let currentStarRating = 5;
+    let chosenTags = new Set();
+
+    const starDescriptions = {
+      1: '1/5 — Kurang Informatif',
+      2: '2/5 — Perlu Banyak Penjelasan',
+      3: '3/5 — Cukup Informatif',
+      4: '4/5 — Informatif & Bermanfaat',
+      5: '5/5 — Sangat Informatif'
+    };
+
+    function paintStarSelector(rating) {
+      document.querySelectorAll('.star-selector').forEach(btn => {
+        const val = Number(btn.dataset.star);
+        const svg = btn.querySelector('svg');
+        if (val <= rating) {
+          svg.classList.remove('text-slate-300');
+          svg.classList.add('text-amber-400');
+        } else {
+          svg.classList.remove('text-amber-400');
+          svg.classList.add('text-slate-300');
+        }
+      });
+      document.getElementById('rating-caption').textContent = starDescriptions[rating] || '5/5 — Sangat Informatif';
+    }
+
+    document.querySelectorAll('.star-selector').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentStarRating = Number(btn.dataset.star);
+        paintStarSelector(currentStarRating);
+      });
+    });
+
+    document.querySelectorAll('.quick-tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.quickTag;
+        if (chosenTags.has(tag)) {
+          chosenTags.delete(tag);
+          btn.className = 'quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all';
+        } else {
+          chosenTags.add(tag);
+          btn.className = 'quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white border border-emerald-600 transition-all';
+        }
+      });
+    });
+
+    function readLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function writeLocalCache(list) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function mergeUniqueReviews(remoteList, localList) {
+      const map = new Map();
+      [...remoteList, ...localList].forEach(item => {
+        if (item && item.id) {
+          map.set(String(item.id), item);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    async function fetchSharedReviews(showNotification = false) {
+      const refreshIcon = document.getElementById('refresh-icon');
+      const syncPill = document.getElementById('sync-status-pill');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      const localList = readLocalCache();
+      try {
+        const res = await fetch(PUBLIC_SYNC_URL, { cache: 'no-store' });
+        if (res.ok) {
+          const remoteData = await res.json();
+          const remoteArray = Array.isArray(remoteData) ? remoteData : [];
+          cachedReviews = mergeUniqueReviews(remoteArray, localList);
+          writeLocalCache(cachedReviews);
+
+          if (syncPill) {
+            syncPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Publik Aktif</span>`;
+          }
+          if (showNotification) showToast('Daftar ulasan terbaru berhasil dimuat!');
+        } else if (res.status === 404) {
+          cachedReviews = localList;
+        } else {
+          cachedReviews = localList;
+        }
+      } catch (err) {
+        cachedReviews = localList;
+        if (syncPill) {
+          syncPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Mode Lokal</span>`;
+        }
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        renderReviewsAndAverage();
+      }
+    }
+
+    async function pushSharedReviews(updatedList) {
+      cachedReviews = updatedList;
+      writeLocalCache(updatedList);
+      renderReviewsAndAverage();
+
+      try {
+        await fetch(PUBLIC_SYNC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedList)
+        });
+      } catch (err) {
+        console.warn('Sinkronisasi server sementara tertunda, tersimpan di lokal:', err);
+      }
+    }
+
+    function renderReviewsAndAverage() {
+      const reviews = cachedReviews;
+      const container = document.getElementById('reviews-container');
+      const avgValueEl = document.getElementById('avg-rating-value');
+      const heroBadgeEl = document.getElementById('hero-rating-badge');
+      const heroSubEl = document.getElementById('hero-rating-sub');
+      const totalCountEl = document.getElementById('total-review-count');
+      const avgStarsVisualEl = document.getElementById('avg-stars-visual');
+      const statusBadgeEl = document.getElementById('avg-status-badge');
+      const navReviewBadge = document.getElementById('nav-review-badge');
+
+      totalCountEl.textContent = reviews.length;
+      if (navReviewBadge) navReviewBadge.textContent = reviews.length;
+
+      if (reviews.length === 0) {
+        avgValueEl.textContent = '0.0';
+        heroBadgeEl.textContent = '0.0 ★';
+        heroSubEl.textContent = 'Belum ada ulasan';
+        statusBadgeEl.textContent = 'Belum Ada Ulasan';
+        statusBadgeEl.className = 'inline-block px-3 py-0.5 rounded-full bg-white/20 text-emerald-100 text-xs font-bold';
+
+        avgStarsVisualEl.innerHTML = Array.from({ length: 5 }, () => `
+          <svg class="w-5 h-5 text-white/25 fill-current" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="bg-slate-50/90 rounded-2xl p-6 sm:p-8 border border-dashed border-slate-300 text-center animate-fade-up">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="message-square" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-display font-bold text-sm sm:text-base text-slate-800 mb-1">Belum Ada Komentar Pengunjung</h4>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              Jadilah orang pertama yang meninggalkan komentar! Ulasan yang kamu kirim akan langsung tampil untuk semua pengunjung website ini.
+            </p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const sum = reviews.reduce((acc, item) => acc + Number(item.rating || 0), 0);
+      const avg = (sum / reviews.length).toFixed(1);
+
+      avgValueEl.textContent = avg;
+      heroBadgeEl.textContent = `${avg} ★`;
+      heroSubEl.textContent = `${reviews.length} Ulasan Publik`;
+
+      const roundedStars = Math.round(Number(avg));
+      avgStarsVisualEl.innerHTML = Array.from({ length: 5 }, (_, idx) => `
+        <svg class="w-5 h-5 ${idx < roundedStars ? 'text-amber-300' : 'text-white/25'} fill-current" viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      `).join('');
+
+      statusBadgeEl.className = 'inline-block px-3 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-bold';
+      if (Number(avg) >= 4.5) {
+        statusBadgeEl.textContent = 'Sangat Informatif';
+      } else if (Number(avg) >= 3.5) {
+        statusBadgeEl.textContent = 'Informatif & Baik';
+      } else if (Number(avg) >= 2.5) {
+        statusBadgeEl.textContent = 'Cukup Informatif';
+      } else {
+        statusBadgeEl.textContent = 'Perlu Peningkatan';
+      }
+
+      container.innerHTML = reviews.map(rev => {
+        const starIcons = Array.from({ length: 5 }, (_, idx) => `
+          <svg class="w-4 h-4 ${idx < rev.rating ? 'text-amber-400' : 'text-slate-200'} fill-current" viewBox="0 0 24 24">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        `).join('');
+
+        const tagsHtml = Array.isArray(rev.tags) && rev.tags.length > 0
+          ? `<div class="flex flex-wrap gap-1.5 mt-2.5">
+              ${rev.tags.map(tag => `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-medium">${escapeHtml(tag)}</span>`).join('')}
+             </div>`
+          : '';
+
+        const initial = escapeHtml((rev.author || 'P').trim().charAt(0).toUpperCase());
+
+        return `
+          <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/80 animate-fade-up">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
+                  ${initial}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(rev.author || 'Pengunjung')}</h4>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-100/80 text-emerald-800 text-[10px] font-semibold">Publik</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(rev.timeLabel || 'Baru saja')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0" aria-label="${rev.rating} dari 5 bintang">
+                ${starIcons}
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2.5">${escapeHtml(rev.comment)}</p>
+            ${tagsHtml}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    document.getElementById('feedback-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const submitBtn = document.getElementById('submit-review-btn');
+      const authorInput = document.getElementById('feedback-author');
+      const commentInput = document.getElementById('feedback-comment');
+
+      const authorName = authorInput.value.trim() || 'Pengunjung';
+      const commentText = commentInput.value.trim();
+
+      if (!commentText) {
+        showToast('Silakan tuliskan komentar ulasan terlebih dahulu.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70');
+
+      const nowFormatted = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const newEntry = {
+        id: Date.now(),
+        author: authorName,
+        rating: currentStarRating,
+        tags: Array.from(chosenTags),
+        comment: commentText,
+        timeLabel: nowFormatted
+      };
+
+      await fetchSharedReviews(false);
+      const updatedList = [newEntry, ...cachedReviews];
+      await pushSharedReviews(updatedList);
+
+      authorInput.value = '';
+      commentInput.value = '';
+      currentStarRating = 5;
+      paintStarSelector(5);
+      chosenTags.clear();
+      document.querySelectorAll('.quick-tag-btn').forEach(btn => {
+        btn.className = 'quick-tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-400 transition-all';
+      });
+
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70');
+      showToast('Komentar berhasil dipublikasikan dan terlihat oleh semua orang!');
+    });
+
+    document.getElementById('refresh-reviews-btn').addEventListener('click', () => {
+      fetchSharedReviews(true);
+    });
+
+    // =========================================================================
+    // MOBILE MENU & INITIALIZATION
+    // =========================================================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('stat-recipe-count').textContent = `${recipes.length} Menu`;
+      renderRecipeCatalog();
+      renderQuizQuestion();
+      paintStarSelector(5);
+      fetchSharedReviews(false);
+      setInterval(() => fetchSharedReviews(false), 20000);
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
